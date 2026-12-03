@@ -6,11 +6,11 @@
 {% block custom_css %}
 <style>
   .cc-auth-page {
-    min-height: 100vh;
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px 16px;
+    padding: 36px 16px;
     background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.08), transparent 40%), var(--cc-bg);
   }
   .cc-auth-card {
@@ -28,11 +28,7 @@
 {% block content %}
 <div class="cc-auth-page">
   <div class="cc-auth-card">
-    <div class="text-center mb-4">
-      <a href="{% url 'home' %}" class="d-inline-flex align-items-center mb-3" style="gap: 10px;">
-        <span class="cc-brand-mark"><i class="fas fa-graduation-cap"></i></span>
-        <span class="font-weight-bold text-dark" style="font-size: 18px;">Campus Connect</span>
-      </a>
+    <div class="mb-4">
       <h1 class="h4 font-weight-bold mb-1">Create your account</h1>
       <p class="text-muted mb-0" style="font-size: 13px;">Use format <code>&lt;username&gt;.&lt;staff|student|hod&gt;@&lt;domain&gt;</code></p>
     </div>

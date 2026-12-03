@@ -931,3 +931,24 @@ h1, h2, h3, h4, h5, h6 {
     max-width: 100%;
   }
 }
+
+@media print {
+  .cc-sidebar,
+  .cc-topbar,
+  .cc-sidebar-backdrop,
+  .cc-no-print,
+  .cc-table-toolbar {
+    display: none !important;
+  }
+  .cc-main {
+    margin-left: 0 !important;
+  }
+  .cc-content {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .cc-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}

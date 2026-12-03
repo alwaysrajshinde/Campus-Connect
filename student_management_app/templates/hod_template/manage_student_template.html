@@ -9,9 +9,14 @@
     <h2 class="cc-page-heading">Students</h2>
     <p class="cc-page-subtitle">Manage enrolled students, courses, and academic sessions.</p>
   </div>
-  <a class="cc-btn cc-btn-primary" href="{% url 'add_student' %}">
-    <i class="fas fa-user-plus"></i> Add Student
-  </a>
+  <div class="d-flex flex-wrap" style="gap: 8px;">
+    <button type="button" class="cc-btn cc-btn-secondary" data-cc-export-csv="studentTable" data-cc-filename="students.csv">
+      <i class="fas fa-file-csv"></i> Export CSV
+    </button>
+    <a class="cc-btn cc-btn-primary" href="{% url 'add_student' %}">
+      <i class="fas fa-user-plus"></i> Add Student
+    </a>
+  </div>
 </div>
 
 <div class="cc-card">

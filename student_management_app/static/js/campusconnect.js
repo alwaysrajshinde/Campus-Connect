@@ -49,6 +49,38 @@
       });
     });
 
+    // CSV export for any button with [data-cc-export-csv="tableId"]
+    document.querySelectorAll("[data-cc-export-csv]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var tableId = btn.getAttribute("data-cc-export-csv");
+        var filename = btn.getAttribute("data-cc-filename") || "campus-connect-export.csv";
+        var table = document.getElementById(tableId);
+        if (!table) return;
+
+        var csvRows = [];
+        table.querySelectorAll("tr").forEach(function (tr) {
+          if (tr.hasAttribute("data-cc-empty-row") || tr.style.display === "none") return;
+          var cols = Array.from(tr.querySelectorAll("th, td"));
+          if (!cols.length) return;
+          var rowVals = cols
+            .filter(function (c) { return !c.hasAttribute("data-cc-no-export"); })
+            .map(function (c) {
+              var txt = c.textContent.replace(/\s+/g, " ").trim().replace(/"/g, '""');
+              return '"' + txt + '"';
+            });
+          if (rowVals.length) csvRows.push(rowVals.join(","));
+        });
+
+        var blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute("download", filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+    });
+
     // Auto-dismiss info/success alerts after 6 seconds if marked
     setTimeout(function () {
       document.querySelectorAll(".cc-alert[data-auto-dismiss='true']").forEach(function (el) {

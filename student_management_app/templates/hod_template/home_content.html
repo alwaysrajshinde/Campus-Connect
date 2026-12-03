@@ -160,6 +160,60 @@
   </div>
 </div>
 
+<!-- Attendance Risk Radar (< 75%) -->
+<div class="cc-card">
+  <div class="cc-card-header">
+    <div>
+      <h3 class="cc-card-title"><i class="fas fa-exclamation-triangle text-danger"></i> Attendance Risk Radar (&lt; 75% Threshold)</h3>
+      <p class="cc-card-subtitle">Students currently below the minimum 75% attendance requirement</p>
+    </div>
+    <span class="cc-badge {% if at_risk_students %}cc-badge-danger{% else %}cc-badge-success{% endif %}">
+      {{ at_risk_students|length }} Flagged
+    </span>
+  </div>
+  <div class="table-responsive">
+    <table class="cc-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Attended / Total</th>
+          <th>Attendance %</th>
+          <th class="text-right">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in at_risk_students %}
+        <tr>
+          <td class="font-weight-semibold text-dark">{{ s.name }}</td>
+          <td><span class="cc-badge cc-badge-primary">{{ s.course }}</span></td>
+          <td>{{ s.present }} / {{ s.total }} classes</td>
+          <td style="min-width: 160px;">
+            <div class="d-flex align-items-center" style="gap: 8px;">
+              <div class="progress flex-fill" style="height: 7px; border-radius: 999px; background: #fee2e2;">
+                <div class="progress-bar bg-danger" role="progressbar" style="width: {{ s.pct }}%;"></div>
+              </div>
+              <span class="font-weight-bold text-danger" style="font-size: 12.5px;">{{ s.pct }}%</span>
+            </div>
+          </td>
+          <td class="text-right"><span class="cc-badge cc-badge-danger">At Risk</span></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">
+            <div class="cc-empty-state py-3">
+              <i class="fas fa-check-circle text-success"></i>
+              <h4>All students meet the 75% attendance threshold</h4>
+              <p>No attendance shortage alerts right now.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
 <!-- Operational Insights Row -->
 <div class="row">
   <div class="col-lg-4">

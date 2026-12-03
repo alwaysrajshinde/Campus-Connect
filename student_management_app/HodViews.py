@@ -57,8 +57,9 @@ def admin_home(request):
     student_attendance_present_list=[]
     student_attendance_leave_list=[]
     student_name_list=[]
+    at_risk_students = []
 
-    students = Students.objects.all()
+    students = Students.objects.select_related('admin', 'course_id').all()
     for student in students:
         attendance = AttendanceReport.objects.filter(student_id=student.id, status=True).count()
         absent = AttendanceReport.objects.filter(student_id=student.id, status=False).count()
@@ -66,6 +67,20 @@ def admin_home(request):
         student_attendance_present_list.append(attendance)
         student_attendance_leave_list.append(leaves+absent)
         student_name_list.append(student.admin.first_name)
+
+        total_classes = attendance + absent
+        if total_classes > 0:
+            pct = round((attendance / total_classes) * 100, 1)
+            if pct < 75.0:
+                at_risk_students.append({
+                    "id": student.admin.id,
+                    "name": f"{student.admin.first_name} {student.admin.last_name}",
+                    "course": student.course_id.course_name,
+                    "present": attendance,
+                    "total": total_classes,
+                    "pct": pct,
+                })
+    at_risk_students.sort(key=lambda x: x["pct"])
 
 
     total_att_reports = AttendanceReport.objects.count()
@@ -104,6 +119,7 @@ def admin_home(request):
         "avg_exam_score": avg_exam_score,
         "avg_assignment_score": avg_assignment_score,
         "result_count": result_count,
+        "at_risk_students": at_risk_students,
         "course_name_list": course_name_list,
         "subject_count_list": subject_count_list,
         "student_count_list_in_course": student_count_list_in_course,

@@ -205,10 +205,47 @@ def student_profile_update(request):
 
 
 def student_view_result(request):
-    student = Students.objects.get(admin=request.user.id)
-    student_result = StudentResult.objects.filter(student_id=student.id)
+    student = Students.objects.select_related('course_id', 'session_year_id').get(admin=request.user.id)
+    student_result = StudentResult.objects.filter(student_id=student.id).select_related('subject_id')
+    enriched_results = []
+    passed_count = 0
+    total_exam = 0.0
+    for row in student_result:
+        exam = row.subject_exam_marks
+        assign = row.subject_assignment_marks
+        total_score = round(exam + assign, 1)
+        total_exam += exam
+        if exam >= 90:
+            grade = "A+"
+        elif exam >= 80:
+            grade = "A"
+        elif exam >= 70:
+            grade = "B+"
+        elif exam >= 60:
+            grade = "B"
+        elif exam >= 40:
+            grade = "C"
+        else:
+            grade = "F"
+        if exam >= 40:
+            passed_count += 1
+        enriched_results.append({
+            "row": row,
+            "total": total_score,
+            "grade": grade,
+            "passed": exam >= 40,
+        })
+    count = len(enriched_results)
+    avg_exam = round(total_exam / count, 1) if count else 0
+    gpa_10 = round(avg_exam / 10, 2) if count else 0
     context = {
+        "student": student,
         "student_result": student_result,
+        "enriched_results": enriched_results,
+        "passed_count": passed_count,
+        "result_count": count,
+        "avg_exam": avg_exam,
+        "gpa_10": gpa_10,
     }
     return render(request, "student_template/student_view_result.html", context)
 

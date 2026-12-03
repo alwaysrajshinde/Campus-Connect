@@ -53,16 +53,29 @@ def staff_home(request):
         subject_list.append(subject.subject_name)
         attendance_list.append(attendance_count1)
 
-    students_attendance = Students.objects.filter(course_id__in=final_course)
+    students_attendance = Students.objects.filter(course_id__in=final_course).select_related('admin', 'course_id')
     student_list = []
     student_list_attendance_present = []
     student_list_attendance_absent = []
+    at_risk_students = []
     for student in students_attendance:
         attendance_present_count = AttendanceReport.objects.filter(status=True, student_id=student.id).count()
         attendance_absent_count = AttendanceReport.objects.filter(status=False, student_id=student.id).count()
         student_list.append(student.admin.first_name+" "+ student.admin.last_name)
         student_list_attendance_present.append(attendance_present_count)
         student_list_attendance_absent.append(attendance_absent_count)
+        total_classes = attendance_present_count + attendance_absent_count
+        if total_classes > 0:
+            pct = round((attendance_present_count / total_classes) * 100, 1)
+            if pct < 75.0:
+                at_risk_students.append({
+                    "name": f"{student.admin.first_name} {student.admin.last_name}",
+                    "course": student.course_id.course_name,
+                    "present": attendance_present_count,
+                    "total": total_classes,
+                    "pct": pct,
+                })
+    at_risk_students.sort(key=lambda x: x["pct"])
 
     assigned_subjects = subjects.select_related('course_id')
     today_attendance_count = Attendance.objects.filter(subject_id__in=subjects, attendance_date=datetime.date.today()).count()
@@ -87,6 +100,7 @@ def staff_home(request):
         "recent_results": recent_results,
         "recent_leaves": recent_leaves,
         "recent_feedback": recent_feedback,
+        "at_risk_students": at_risk_students,
     }
     return render(request, "staff_template/staff_home_template.html", context)
 

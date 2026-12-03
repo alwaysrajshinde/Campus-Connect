@@ -5,14 +5,8 @@
 
 {% block custom_css %}
 <style>
-  .cc-public-nav {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--cc-border);
-    padding: 12px 0;
-  }
   .cc-hero {
-    padding: 72px 0 56px;
+    padding: 64px 0 52px;
     background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.08), transparent 45%),
                 radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.06), transparent 45%),
                 var(--cc-bg);
@@ -31,16 +25,16 @@
     margin-bottom: 18px;
   }
   .cc-hero-title {
-    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-size: clamp(2rem, 4vw, 3rem);
     font-weight: 800;
     line-height: 1.15;
     color: var(--cc-text);
     margin-bottom: 16px;
   }
   .cc-hero-subtitle {
-    font-size: 16.5px;
+    font-size: 16px;
     color: var(--cc-text-muted);
-    max-width: 600px;
+    max-width: 580px;
     margin-bottom: 28px;
     line-height: 1.65;
   }
@@ -72,41 +66,16 @@
 {% endblock custom_css %}
 
 {% block content %}
-<nav class="navbar navbar-expand-lg navbar-light sticky-top cc-public-nav">
-  <div class="container">
-    <a class="cc-brand-link text-dark" href="{% url 'home' %}">
-      <span class="cc-brand-mark"><i class="fas fa-graduation-cap"></i></span>
-      <span>Campus Connect</span>
-    </a>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="publicNavbar">
-      <ul class="navbar-nav ml-auto align-items-lg-center" style="gap: 10px;">
-        <li class="nav-item">
-          <a class="nav-link font-weight-semibold text-secondary" href="{% url 'contact' %}">Contact</a>
-        </li>
-        <li class="nav-item">
-          <a class="cc-btn cc-btn-secondary" href="{% url 'registration' %}">Register</a>
-        </li>
-        <li class="nav-item">
-          <a class="cc-btn cc-btn-primary" href="{% url 'login' %}">Sign In <i class="fas fa-arrow-right"></i></a>
-        </li>
-      </ul>
-    </div>
-  </div>
-</nav>
-
 <section class="cc-hero">
   <div class="container">
     <div class="row align-items-center">
       <div class="col-lg-7 mb-4 mb-lg-0">
         <span class="cc-hero-badge">
-          <i class="fas fa-sparkles"></i> Unified College &amp; Student Management
+          <i class="fas fa-graduation-cap"></i> Unified College &amp; Student Management
         </span>
         <h1 class="cc-hero-title">Modern academic operations for HODs, faculty, and students.</h1>
         <p class="cc-hero-subtitle">
-          Campus Connect brings attendance tracking, examination results, course administration, leave workflows, and student-faculty feedback into one clean, role-based platform.
+          Campus Connect brings attendance tracking, defaulter risk alerts, examination transcripts, leave workflows, and student-faculty feedback into one clean, role-based platform.
         </p>
         <div class="d-flex flex-wrap" style="gap: 12px;">
           <a href="{% url 'login' %}" class="cc-btn cc-btn-primary" style="padding: 11px 22px; font-size: 14.5px;">
@@ -129,7 +98,7 @@
               <span class="cc-stat-icon cc-icon-primary"><i class="fas fa-user-shield"></i></span>
               <div>
                 <div class="font-weight-bold text-dark">HOD / Administration</div>
-                <div class="text-muted" style="font-size: 13px;">Manage courses, subjects, sessions, staff, students, leave approvals &amp; campus analytics.</div>
+                <div class="text-muted" style="font-size: 13px;">Manage courses, subjects, sessions, staff, students, attendance risk radar &amp; leave approvals.</div>
               </div>
             </div>
             <div class="d-flex align-items-start" style="gap: 12px;">
@@ -143,7 +112,7 @@
               <span class="cc-stat-icon cc-icon-info"><i class="fas fa-user-graduate"></i></span>
               <div>
                 <div class="font-weight-bold text-dark">Students</div>
-                <div class="text-muted" style="font-size: 13px;">Track subject-wise attendance, view published results, submit leave requests &amp; feedback.</div>
+                <div class="text-muted" style="font-size: 13px;">Track subject-wise attendance, print academic report cards, submit leave requests &amp; feedback.</div>
               </div>
             </div>
           </div>
@@ -162,23 +131,23 @@
     <div class="row">
       <div class="col-md-4 mb-3">
         <div class="cc-feature-card">
-          <span class="cc-feature-icon cc-icon-primary"><i class="fas fa-calendar-check"></i></span>
-          <h3 class="h6 font-weight-bold">Attendance Analytics</h3>
-          <p class="text-muted mb-0" style="font-size: 13.5px;">Take and update subject-wise attendance in seconds with instant visual summaries for staff and students.</p>
+          <span class="cc-feature-icon cc-icon-primary"><i class="fas fa-exclamation-triangle"></i></span>
+          <h3 class="h6 font-weight-bold">Attendance Risk Radar</h3>
+          <p class="text-muted mb-0" style="font-size: 13.5px;">Automatically flags students falling below the 75% attendance threshold so faculty can intervene early.</p>
         </div>
       </div>
       <div class="col-md-4 mb-3">
         <div class="cc-feature-card">
           <span class="cc-feature-icon cc-icon-success"><i class="fas fa-award"></i></span>
-          <h3 class="h6 font-weight-bold">Exams &amp; Assignments</h3>
-          <p class="text-muted mb-0" style="font-size: 13.5px;">Record examination and assignment scores cleanly with automatic pass/fail status and grade summaries.</p>
+          <h3 class="h6 font-weight-bold">GPA &amp; Printable Transcripts</h3>
+          <p class="text-muted mb-0" style="font-size: 13.5px;">Automatic letter grades, percentage calculation, and one-click printable academic report cards.</p>
         </div>
       </div>
       <div class="col-md-4 mb-3">
         <div class="cc-feature-card">
-          <span class="cc-feature-icon cc-icon-warning"><i class="fas fa-comments"></i></span>
-          <h3 class="h6 font-weight-bold">Leaves &amp; Feedback</h3>
-          <p class="text-muted mb-0" style="font-size: 13.5px;">Streamlined leave approval queues and direct feedback channels between students, faculty, and HOD.</p>
+          <span class="cc-feature-icon cc-icon-warning"><i class="fas fa-file-csv"></i></span>
+          <h3 class="h6 font-weight-bold">Live Search &amp; CSV Export</h3>
+          <p class="text-muted mb-0" style="font-size: 13.5px;">Filter students, faculty, and results in real time and export institutional records to CSV.</p>
         </div>
       </div>
     </div>

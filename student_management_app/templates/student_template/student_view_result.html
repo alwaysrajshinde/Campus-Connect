@@ -6,39 +6,94 @@
 {% block main_content %}
 <div class="cc-page-header">
   <div>
-    <h2 class="cc-page-heading">Examination &amp; Assignment Results</h2>
-    <p class="cc-page-subtitle">Subject-wise marks and pass/fail status.</p>
+    <h2 class="cc-page-heading">Academic Transcript &amp; Results</h2>
+    <p class="cc-page-subtitle">
+      {{ user.first_name }} {{ user.last_name }} &middot; {{ student.course_id.course_name }}
+      {% if student.session_year_id %}
+        &middot; Session {{ student.session_year_id.session_start_year|date:"Y" }}–{{ student.session_year_id.session_end_year|date:"Y" }}
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap cc-no-print" style="gap: 8px;">
+    <button type="button" class="cc-btn cc-btn-secondary cc-btn-sm" data-cc-export-csv="resultTable" data-cc-filename="academic-results.csv">
+      <i class="fas fa-file-csv"></i> Export CSV
+    </button>
+    <button type="button" class="cc-btn cc-btn-primary cc-btn-sm" onclick="window.print()">
+      <i class="fas fa-print"></i> Print Report Card
+    </button>
+  </div>
+</div>
+
+<!-- Performance Summary Cards -->
+<div class="cc-stat-grid">
+  <div class="cc-stat-card">
+    <div class="cc-stat-top">
+      <div>
+        <div class="cc-stat-label">Subjects Graded</div>
+        <div class="cc-stat-value">{{ result_count }}</div>
+      </div>
+      <span class="cc-stat-icon cc-icon-primary"><i class="fas fa-book"></i></span>
+    </div>
+  </div>
+  <div class="cc-stat-card">
+    <div class="cc-stat-top">
+      <div>
+        <div class="cc-stat-label">Subjects Passed</div>
+        <div class="cc-stat-value text-success">{{ passed_count }} / {{ result_count }}</div>
+      </div>
+      <span class="cc-stat-icon cc-icon-success"><i class="fas fa-check-circle"></i></span>
+    </div>
+  </div>
+  <div class="cc-stat-card">
+    <div class="cc-stat-top">
+      <div>
+        <div class="cc-stat-label">Average Exam Score</div>
+        <div class="cc-stat-value">{{ avg_exam }}%</div>
+      </div>
+      <span class="cc-stat-icon cc-icon-info"><i class="fas fa-chart-bar"></i></span>
+    </div>
+  </div>
+  <div class="cc-stat-card">
+    <div class="cc-stat-top">
+      <div>
+        <div class="cc-stat-label">Estimated GPA (10-pt)</div>
+        <div class="cc-stat-value text-primary">{{ gpa_10 }}</div>
+      </div>
+      <span class="cc-stat-icon cc-icon-warning"><i class="fas fa-award"></i></span>
+    </div>
   </div>
 </div>
 
 <div class="cc-card">
   <div class="cc-table-toolbar">
-    <div class="cc-card-title">Grade Sheet <span class="cc-badge cc-badge-neutral ml-1">{{ studentresult|length }}</span></div>
+    <div class="cc-card-title">Subject-wise Grade Sheet <span class="cc-badge cc-badge-neutral ml-1">{{ result_count }}</span></div>
     <div class="cc-search-box">
       <i class="fas fa-search"></i>
-      <input type="text" class="cc-search-input" placeholder="Search subject..." data-cc-table-search="resultTable">
+      <input type="text" class="cc-search-input" placeholder="Search subject or grade..." data-cc-table-search="resultTable">
     </div>
   </div>
   <div class="table-responsive">
     <table class="cc-table" id="resultTable">
       <thead>
         <tr>
-          <th>ID</th>
           <th>Subject</th>
-          <th>Assignment Marks</th>
-          <th>Exam Marks</th>
+          <th>Assignment</th>
+          <th>Exam</th>
+          <th>Total</th>
+          <th>Grade</th>
           <th class="text-right">Status</th>
         </tr>
       </thead>
       <tbody>
-        {% for row in studentresult %}
+        {% for item in enriched_results %}
         <tr>
-          <td class="text-muted font-weight-semibold">#{{ row.id }}</td>
-          <td class="font-weight-semibold text-dark">{{ row.subject_id.subject_name }}</td>
-          <td>{{ row.subject_assignment_marks }}</td>
-          <td class="font-weight-bold text-dark">{{ row.subject_exam_marks }}</td>
+          <td class="font-weight-semibold text-dark">{{ item.row.subject_id.subject_name }}</td>
+          <td>{{ item.row.subject_assignment_marks }}</td>
+          <td class="font-weight-semibold">{{ item.row.subject_exam_marks }}</td>
+          <td class="font-weight-bold text-dark">{{ item.total }}</td>
+          <td><span class="cc-badge cc-badge-primary">{{ item.grade }}</span></td>
           <td class="text-right">
-            {% if row.subject_exam_marks >= 40 %}
+            {% if item.passed %}
               <span class="cc-badge cc-badge-success"><i class="fas fa-check-circle"></i> Pass</span>
             {% else %}
               <span class="cc-badge cc-badge-danger"><i class="fas fa-times-circle"></i> Fail</span>
@@ -47,7 +102,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="5">
+          <td colspan="6">
             <div class="cc-empty-state">
               <i class="fas fa-award"></i>
               <h4>No results available</h4>
@@ -57,7 +112,7 @@
         </tr>
         {% endfor %}
         <tr data-cc-empty-row style="display: none;">
-          <td colspan="5" class="text-center text-muted py-4">No matching subjects found.</td>
+          <td colspan="6" class="text-center text-muted py-4">No matching subjects found.</td>
         </tr>
       </tbody>
     </table>
