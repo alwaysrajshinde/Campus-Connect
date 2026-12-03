@@ -1,0 +1,146 @@
+<aside id="ccSidebar" class="cc-sidebar">
+  <div class="cc-sidebar-brand">
+    <a href="{% url 'admin_home' %}" class="cc-brand-link">
+      <span class="cc-brand-mark"><i class="fas fa-graduation-cap"></i></span>
+      <span>Campus Connect</span>
+    </a>
+    <button type="button" id="ccSidebarClose" class="cc-sidebar-close" aria-label="Close navigation">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <div class="cc-sidebar-user">
+    <span class="cc-avatar">{{ user.first_name|slice:":1"|default:"A" }}{{ user.last_name|slice:":1" }}</span>
+    <div class="cc-sidebar-user-meta">
+      <div class="cc-sidebar-user-name">{{ user.first_name }} {{ user.last_name }}</div>
+      <div class="cc-sidebar-user-role">
+        <span class="badge" style="background: rgba(79, 70, 229, 0.25); color: #a5b4fc; font-weight: 600;">HOD / Admin</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="cc-sidebar-nav">
+    <div class="cc-nav-section">Overview</div>
+    <ul class="cc-nav-list">
+      <li>
+        {% url 'admin_home' as admin_home %}
+        <a href="{{ admin_home }}" class="cc-nav-link {% if request.path == admin_home %}active{% endif %}">
+          <i class="fas fa-th-large"></i><span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        {% url 'admin_view_attendance' as admin_view_attendance %}
+        <a href="{{ admin_view_attendance }}" class="cc-nav-link {% if request.path == admin_view_attendance %}active{% endif %}">
+          <i class="fas fa-calendar-check"></i><span>View Attendance</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="cc-nav-section">People</div>
+    <ul class="cc-nav-list">
+      <li>
+        {% url 'manage_staff' as manage_staff %}
+        {% url 'edit_staff' staff_id=id as edit_staff %}
+        {% url 'add_staff' as add_staff %}
+        <a href="{{ manage_staff }}" class="cc-nav-link {% if request.path == manage_staff or request.path == edit_staff %}active{% endif %}">
+          <i class="fas fa-chalkboard-teacher"></i><span>Manage Staff</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ add_staff }}" class="cc-nav-link {% if request.path == add_staff %}active{% endif %}">
+          <i class="fas fa-user-plus"></i><span>Add Staff</span>
+        </a>
+      </li>
+      <li>
+        {% url 'manage_student' as manage_student %}
+        {% url 'edit_student' student_id=id as edit_student %}
+        {% url 'add_student' as add_student %}
+        <a href="{{ manage_student }}" class="cc-nav-link {% if request.path == manage_student or request.path == edit_student %}active{% endif %}">
+          <i class="fas fa-user-graduate"></i><span>Manage Students</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ add_student }}" class="cc-nav-link {% if request.path == add_student %}active{% endif %}">
+          <i class="fas fa-user-plus"></i><span>Add Student</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="cc-nav-section">Academics</div>
+    <ul class="cc-nav-list">
+      <li>
+        {% url 'manage_course' as manage_course %}
+        {% url 'edit_course' course_id=id as edit_course %}
+        {% url 'add_course' as add_course %}
+        <a href="{{ manage_course }}" class="cc-nav-link {% if request.path == manage_course or request.path == edit_course %}active{% endif %}">
+          <i class="fas fa-layer-group"></i><span>Manage Courses</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ add_course }}" class="cc-nav-link {% if request.path == add_course %}active{% endif %}">
+          <i class="fas fa-plus-circle"></i><span>Add Course</span>
+        </a>
+      </li>
+      <li>
+        {% url 'manage_subject' as manage_subject %}
+        {% url 'edit_subject' subject_id=id as edit_subject %}
+        {% url 'add_subject' as add_subject %}
+        <a href="{{ manage_subject }}" class="cc-nav-link {% if request.path == manage_subject or request.path == edit_subject %}active{% endif %}">
+          <i class="fas fa-book-open"></i><span>Manage Subjects</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ add_subject }}" class="cc-nav-link {% if request.path == add_subject %}active{% endif %}">
+          <i class="fas fa-plus-circle"></i><span>Add Subject</span>
+        </a>
+      </li>
+      <li>
+        {% url 'manage_session' as manage_session %}
+        {% url 'edit_session' session_id=id as edit_session %}
+        {% url 'add_session' as add_session %}
+        <a href="{{ manage_session }}" class="cc-nav-link {% if request.path == manage_session or request.path == edit_session %}active{% endif %}">
+          <i class="fas fa-calendar-alt"></i><span>Manage Sessions</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ add_session }}" class="cc-nav-link {% if request.path == add_session %}active{% endif %}">
+          <i class="fas fa-plus-circle"></i><span>Add Session</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="cc-nav-section">Requests & Feedback</div>
+    <ul class="cc-nav-list">
+      <li>
+        {% url 'student_leave_view' as student_leave_view %}
+        <a href="{{ student_leave_view }}" class="cc-nav-link {% if request.path == student_leave_view %}active{% endif %}">
+          <i class="fas fa-envelope-open-text"></i><span>Student Leave</span>
+        </a>
+      </li>
+      <li>
+        {% url 'staff_leave_view' as staff_leave_view %}
+        <a href="{{ staff_leave_view }}" class="cc-nav-link {% if request.path == staff_leave_view %}active{% endif %}">
+          <i class="fas fa-user-clock"></i><span>Staff Leave</span>
+        </a>
+      </li>
+      <li>
+        {% url 'student_feedback_message' as student_feedback_message %}
+        <a href="{{ student_feedback_message }}" class="cc-nav-link {% if request.path == student_feedback_message %}active{% endif %}">
+          <i class="fas fa-comments"></i><span>Student Feedback</span>
+        </a>
+      </li>
+      <li>
+        {% url 'staff_feedback_message' as staff_feedback_message %}
+        <a href="{{ staff_feedback_message }}" class="cc-nav-link {% if request.path == staff_feedback_message %}active{% endif %}">
+          <i class="fas fa-comment-dots"></i><span>Staff Feedback</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="cc-sidebar-footer">
+    <a href="{% url 'admin_profile' %}" class="cc-nav-link {% if request.path == '/admin_profile/' %}active{% endif %}">
+      <i class="fas fa-user-cog"></i><span>Profile Settings</span>
+    </a>
+  </div>
+</aside>

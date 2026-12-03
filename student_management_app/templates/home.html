@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Campus Connect | Academic Management Platform{% endblock title %}
+
+{% block custom_css %}
+<style>
+  .cc-public-nav {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--cc-border);
+    padding: 12px 0;
+  }
+  .cc-hero {
+    padding: 72px 0 56px;
+    background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.08), transparent 45%),
+                radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.06), transparent 45%),
+                var(--cc-bg);
+  }
+  .cc-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--cc-primary-soft);
+    color: var(--cc-primary);
+    border: 1px solid var(--cc-primary-border);
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 18px;
+  }
+  .cc-hero-title {
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--cc-text);
+    margin-bottom: 16px;
+  }
+  .cc-hero-subtitle {
+    font-size: 16.5px;
+    color: var(--cc-text-muted);
+    max-width: 600px;
+    margin-bottom: 28px;
+    line-height: 1.65;
+  }
+  .cc-feature-card {
+    background: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-lg);
+    padding: 24px;
+    height: 100%;
+    box-shadow: var(--cc-shadow-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .cc-feature-card:hover {
+    border-color: var(--cc-primary-border);
+    box-shadow: var(--cc-shadow-md);
+    transform: translateY(-2px);
+  }
+  .cc-feature-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 14px;
+  }
+</style>
+{% endblock custom_css %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-light sticky-top cc-public-nav">
+  <div class="container">
+    <a class="cc-brand-link text-dark" href="{% url 'home' %}">
+      <span class="cc-brand-mark"><i class="fas fa-graduation-cap"></i></span>
+      <span>Campus Connect</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="publicNavbar">
+      <ul class="navbar-nav ml-auto align-items-lg-center" style="gap: 10px;">
+        <li class="nav-item">
+          <a class="nav-link font-weight-semibold text-secondary" href="{% url 'contact' %}">Contact</a>
+        </li>
+        <li class="nav-item">
+          <a class="cc-btn cc-btn-secondary" href="{% url 'registration' %}">Register</a>
+        </li>
+        <li class="nav-item">
+          <a class="cc-btn cc-btn-primary" href="{% url 'login' %}">Sign In <i class="fas fa-arrow-right"></i></a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<section class="cc-hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7 mb-4 mb-lg-0">
+        <span class="cc-hero-badge">
+          <i class="fas fa-sparkles"></i> Unified College &amp; Student Management
+        </span>
+        <h1 class="cc-hero-title">Modern academic operations for HODs, faculty, and students.</h1>
+        <p class="cc-hero-subtitle">
+          Campus Connect brings attendance tracking, examination results, course administration, leave workflows, and student-faculty feedback into one clean, role-based platform.
+        </p>
+        <div class="d-flex flex-wrap" style="gap: 12px;">
+          <a href="{% url 'login' %}" class="cc-btn cc-btn-primary" style="padding: 11px 22px; font-size: 14.5px;">
+            <i class="fas fa-sign-in-alt"></i> Sign In to Portal
+          </a>
+          <a href="{% url 'registration' %}" class="cc-btn cc-btn-secondary" style="padding: 11px 22px; font-size: 14.5px;">
+            <i class="fas fa-user-plus"></i> Create Account
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="cc-card mb-0" style="border-radius: 16px;">
+          <div class="cc-card-header">
+            <span class="cc-card-title"><i class="fas fa-layer-group text-primary"></i> Role-Based Portals</span>
+            <span class="cc-badge cc-badge-success">Live System</span>
+          </div>
+          <div class="cc-card-body d-flex flex-column" style="gap: 14px;">
+            <div class="d-flex align-items-start" style="gap: 12px;">
+              <span class="cc-stat-icon cc-icon-primary"><i class="fas fa-user-shield"></i></span>
+              <div>
+                <div class="font-weight-bold text-dark">HOD / Administration</div>
+                <div class="text-muted" style="font-size: 13px;">Manage courses, subjects, sessions, staff, students, leave approvals &amp; campus analytics.</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-start" style="gap: 12px;">
+              <span class="cc-stat-icon cc-icon-success"><i class="fas fa-chalkboard-teacher"></i></span>
+              <div>
+                <div class="font-weight-bold text-dark">Staff / Faculty</div>
+                <div class="text-muted" style="font-size: 13px;">Record and update daily attendance, publish exam &amp; assignment marks, and apply for leave.</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-start" style="gap: 12px;">
+              <span class="cc-stat-icon cc-icon-info"><i class="fas fa-user-graduate"></i></span>
+              <div>
+                <div class="font-weight-bold text-dark">Students</div>
+                <div class="text-muted" style="font-size: 13px;">Track subject-wise attendance, view published results, submit leave requests &amp; feedback.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-white border-top">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="h4 font-weight-bold mb-1">Everything Needed for Academic Workflows</h2>
+      <p class="text-muted mb-0">Built for clarity, speed, and day-to-day campus administration.</p>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <div class="cc-feature-card">
+          <span class="cc-feature-icon cc-icon-primary"><i class="fas fa-calendar-check"></i></span>
+          <h3 class="h6 font-weight-bold">Attendance Analytics</h3>
+          <p class="text-muted mb-0" style="font-size: 13.5px;">Take and update subject-wise attendance in seconds with instant visual summaries for staff and students.</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="cc-feature-card">
+          <span class="cc-feature-icon cc-icon-success"><i class="fas fa-award"></i></span>
+          <h3 class="h6 font-weight-bold">Exams &amp; Assignments</h3>
+          <p class="text-muted mb-0" style="font-size: 13.5px;">Record examination and assignment scores cleanly with automatic pass/fail status and grade summaries.</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="cc-feature-card">
+          <span class="cc-feature-icon cc-icon-warning"><i class="fas fa-comments"></i></span>
+          <h3 class="h6 font-weight-bold">Leaves &amp; Feedback</h3>
+          <p class="text-muted mb-0" style="font-size: 13.5px;">Streamlined leave approval queues and direct feedback channels between students, faculty, and HOD.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

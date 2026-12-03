@@ -1,0 +1,95 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}Manage Students{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Manage Students</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">Students</h2>
+    <p class="cc-page-subtitle">Manage enrolled students, courses, and academic sessions.</p>
+  </div>
+  <a class="cc-btn cc-btn-primary" href="{% url 'add_student' %}">
+    <i class="fas fa-user-plus"></i> Add Student
+  </a>
+</div>
+
+<div class="cc-card">
+  <div class="cc-table-toolbar">
+    <div class="cc-card-title">Student Directory <span class="cc-badge cc-badge-neutral ml-1">{{ students|length }}</span></div>
+    <div class="cc-search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" class="cc-search-input" placeholder="Search by name, email, course..." data-cc-table-search="studentTable">
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="cc-table" id="studentTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Session</th>
+          <th>Gender</th>
+          <th>Address</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+        <tr>
+          <td class="text-muted font-weight-semibold">#{{ student.admin.id }}</td>
+          <td>
+            <div class="d-flex align-items-center" style="gap: 10px;">
+              {% if student.profile_pic %}
+                <img src="{{ student.profile_pic }}" alt="{{ student.admin.first_name }}" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid var(--cc-border);">
+              {% else %}
+                <span class="cc-avatar cc-avatar-sm">{{ student.admin.first_name|slice:":1" }}{{ student.admin.last_name|slice:":1" }}</span>
+              {% endif %}
+              <div>
+                <div class="font-weight-semibold text-dark">{{ student.admin.first_name }} {{ student.admin.last_name }}</div>
+                <div class="text-muted" style="font-size: 12px;">{{ student.admin.email }} · <code>{{ student.admin.username }}</code></div>
+              </div>
+            </div>
+          </td>
+          <td><span class="cc-badge cc-badge-primary">{{ student.course_id.course_name }}</span></td>
+          <td class="text-muted" style="white-space: nowrap;">
+            {% if student.session_year_id %}
+              {{ student.session_year_id.session_start_year|date:"Y" }}–{{ student.session_year_id.session_end_year|date:"Y" }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>{{ student.gender|default:"—" }}</td>
+          <td>{{ student.address|default:"—"|truncatechars:35 }}</td>
+          <td class="text-right">
+            <div class="d-inline-flex" style="gap: 6px;">
+              <a href="{% url 'edit_student' student.admin.id %}" class="cc-btn cc-btn-secondary cc-btn-sm">
+                <i class="fas fa-pen"></i> Edit
+              </a>
+              <a href="{% url 'delete_student' student.admin.id %}" class="cc-btn cc-btn-outline-danger cc-btn-sm" onclick="return confirm('Delete this student?');">
+                <i class="fas fa-trash-alt"></i> Delete
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7">
+            <div class="cc-empty-state">
+              <i class="fas fa-user-graduate"></i>
+              <h4>No students enrolled</h4>
+              <p>Add a student account to assign them to a course and session.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr data-cc-empty-row style="display: none;">
+          <td colspan="7" class="text-center text-muted py-4">No matching students found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock main_content %}

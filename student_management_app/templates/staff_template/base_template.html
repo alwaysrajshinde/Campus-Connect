@@ -1,0 +1,15 @@
+{% extends 'partials/dashboard_base.html' %}
+
+{% block title %}Campus Connect | Staff Portal{% endblock title %}
+{% block home_url %}{% url 'staff_home' %}{% endblock home_url %}
+{% block role_label %}Staff / Faculty{% endblock role_label %}
+
+{% block sidebar %}
+  {% include 'staff_template/sidebar_template.html' with user=user id=id %}
+{% endblock sidebar %}
+
+{% block profile_menu_item %}
+  <a class="dropdown-item" href="{% url 'staff_profile' %}">
+    <i class="fas fa-user-edit"></i> Update Profile
+  </a>
+{% endblock profile_menu_item %}

@@ -1,0 +1,61 @@
+{% extends 'student_template/base_template.html' %}
+
+{% block page_title %}Attendance Records{% endblock page_title %}
+{% block breadcrumb_items %}
+  <li class="breadcrumb-item"><a href="{% url 'student_view_attendance' %}">View Attendance</a></li>
+  <li class="breadcrumb-item active">{{ subject_obj.subject_name }}</li>
+{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">{{ subject_obj.subject_name }}</h2>
+    <p class="cc-page-subtitle">Detailed attendance log for the selected date range.</p>
+  </div>
+  <a href="{% url 'student_view_attendance' %}" class="cc-btn cc-btn-secondary cc-btn-sm">
+    <i class="fas fa-arrow-left"></i> New Search
+  </a>
+</div>
+
+<div class="cc-card">
+  <div class="cc-card-header">
+    <h3 class="cc-card-title">Attendance Entries <span class="cc-badge cc-badge-neutral ml-1">{{ attendance_reports|length }}</span></h3>
+  </div>
+  <div class="table-responsive">
+    <table class="cc-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Subject</th>
+          <th class="text-right">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for attendance_report in attendance_reports %}
+        <tr>
+          <td class="font-weight-semibold text-dark">{{ attendance_report.attendance_id.attendance_date|date:"M d, Y" }}</td>
+          <td>{{ subject_obj.subject_name }}</td>
+          <td class="text-right">
+            {% if attendance_report.status %}
+              <span class="cc-badge cc-badge-success"><i class="fas fa-check-circle"></i> Present</span>
+            {% else %}
+              <span class="cc-badge cc-badge-danger"><i class="fas fa-times-circle"></i> Absent</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3">
+            <div class="cc-empty-state">
+              <i class="fas fa-calendar-times"></i>
+              <h4>No attendance records in this range</h4>
+              <p>Try expanding the start and end dates to view earlier classes.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock main_content %}

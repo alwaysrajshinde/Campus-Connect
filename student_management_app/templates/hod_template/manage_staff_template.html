@@ -1,0 +1,85 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}Manage Staff{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Manage Staff</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">Teaching Staff</h2>
+    <p class="cc-page-subtitle">View, edit, or remove faculty accounts.</p>
+  </div>
+  <a class="cc-btn cc-btn-primary" href="{% url 'add_staff' %}">
+    <i class="fas fa-user-plus"></i> Add Staff
+  </a>
+</div>
+
+<div class="cc-card">
+  <div class="cc-table-toolbar">
+    <div class="cc-card-title">Staff Directory <span class="cc-badge cc-badge-neutral ml-1">{{ staffs|length }}</span></div>
+    <div class="cc-search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" class="cc-search-input" placeholder="Search by name, email, or address..." data-cc-table-search="staffTable">
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="cc-table" id="staffTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Faculty Member</th>
+          <th>Username</th>
+          <th>Address</th>
+          <th>Last Login</th>
+          <th>Joined</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for staff in staffs %}
+        <tr>
+          <td class="text-muted font-weight-semibold">#{{ staff.admin.id }}</td>
+          <td>
+            <div class="d-flex align-items-center" style="gap: 10px;">
+              <span class="cc-avatar cc-avatar-sm">{{ staff.admin.first_name|slice:":1" }}{{ staff.admin.last_name|slice:":1" }}</span>
+              <div>
+                <div class="font-weight-semibold text-dark">{{ staff.admin.first_name }} {{ staff.admin.last_name }}</div>
+                <div class="text-muted" style="font-size: 12px;">{{ staff.admin.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td><code>{{ staff.admin.username }}</code></td>
+          <td>{{ staff.address|default:"—" }}</td>
+          <td class="text-muted">{{ staff.admin.last_login|date:"M d, Y"|default:"Never" }}</td>
+          <td class="text-muted">{{ staff.admin.date_joined|date:"M d, Y" }}</td>
+          <td class="text-right">
+            <div class="d-inline-flex" style="gap: 6px;">
+              <a href="{% url 'edit_staff' staff.admin.id %}" class="cc-btn cc-btn-secondary cc-btn-sm">
+                <i class="fas fa-pen"></i> Edit
+              </a>
+              <a href="{% url 'delete_staff' staff.admin.id %}" class="cc-btn cc-btn-outline-danger cc-btn-sm" onclick="return confirm('Delete this staff member?');">
+                <i class="fas fa-trash-alt"></i> Delete
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7">
+            <div class="cc-empty-state">
+              <i class="fas fa-chalkboard-teacher"></i>
+              <h4>No staff members found</h4>
+              <p>Add your first faculty member to get started.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr data-cc-empty-row style="display: none;">
+          <td colspan="7" class="text-center text-muted py-4">No matching staff members found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock main_content %}

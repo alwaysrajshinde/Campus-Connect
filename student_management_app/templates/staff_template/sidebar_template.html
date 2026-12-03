@@ -1,0 +1,77 @@
+<aside id="ccSidebar" class="cc-sidebar">
+  <div class="cc-sidebar-brand">
+    <a href="{% url 'staff_home' %}" class="cc-brand-link">
+      <span class="cc-brand-mark"><i class="fas fa-graduation-cap"></i></span>
+      <span>Campus Connect</span>
+    </a>
+    <button type="button" id="ccSidebarClose" class="cc-sidebar-close" aria-label="Close navigation">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <div class="cc-sidebar-user">
+    <span class="cc-avatar">{{ user.first_name|slice:":1"|default:"S" }}{{ user.last_name|slice:":1" }}</span>
+    <div class="cc-sidebar-user-meta">
+      <div class="cc-sidebar-user-name">{{ user.first_name }} {{ user.last_name }}</div>
+      <div class="cc-sidebar-user-role">
+        <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7; font-weight: 600;">Faculty / Staff</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="cc-sidebar-nav">
+    <div class="cc-nav-section">Overview</div>
+    <ul class="cc-nav-list">
+      <li>
+        {% url 'staff_home' as staff_home %}
+        <a href="{{ staff_home }}" class="cc-nav-link {% if request.path == staff_home %}active{% endif %}">
+          <i class="fas fa-th-large"></i><span>Dashboard</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="cc-nav-section">Classroom</div>
+    <ul class="cc-nav-list">
+      <li>
+        {% url 'staff_take_attendance' as staff_take_attendance %}
+        <a href="{{ staff_take_attendance }}" class="cc-nav-link {% if request.path == staff_take_attendance %}active{% endif %}">
+          <i class="fas fa-calendar-plus"></i><span>Take Attendance</span>
+        </a>
+      </li>
+      <li>
+        {% url 'staff_update_attendance' as staff_update_attendance %}
+        <a href="{{ staff_update_attendance }}" class="cc-nav-link {% if request.path == staff_update_attendance %}active{% endif %}">
+          <i class="fas fa-calendar-check"></i><span>View / Update Attendance</span>
+        </a>
+      </li>
+      <li>
+        {% url 'staff_add_result' as staff_add_result %}
+        <a href="{{ staff_add_result }}" class="cc-nav-link {% if request.path == staff_add_result %}active{% endif %}">
+          <i class="fas fa-award"></i><span>Add / Update Results</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="cc-nav-section">Requests</div>
+    <ul class="cc-nav-list">
+      <li>
+        {% url 'staff_apply_leave' as staff_apply_leave %}
+        <a href="{{ staff_apply_leave }}" class="cc-nav-link {% if request.path == staff_apply_leave %}active{% endif %}">
+          <i class="fas fa-envelope-open-text"></i><span>Apply Leave</span>
+        </a>
+      </li>
+      <li>
+        {% url 'staff_feedback' as staff_feedback %}
+        <a href="{{ staff_feedback }}" class="cc-nav-link {% if request.path == staff_feedback %}active{% endif %}">
+          <i class="fas fa-comments"></i><span>Feedback & Queries</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="cc-sidebar-footer">
+    <a href="{% url 'staff_profile' %}" class="cc-nav-link {% if request.path == '/staff_profile/' %}active{% endif %}">
+      <i class="fas fa-user-edit"></i><span>Profile Settings</span>
+    </a>
+  </div>
+</aside>

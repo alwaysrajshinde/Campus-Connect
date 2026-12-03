@@ -1,0 +1,15 @@
+{% extends 'partials/dashboard_base.html' %}
+
+{% block title %}Campus Connect | HOD Portal{% endblock title %}
+{% block home_url %}{% url 'admin_home' %}{% endblock home_url %}
+{% block role_label %}HOD / Admin{% endblock role_label %}
+
+{% block sidebar %}
+  {% include 'hod_template/sidebar_template.html' with user=user id=id %}
+{% endblock sidebar %}
+
+{% block profile_menu_item %}
+  <a class="dropdown-item" href="{% url 'admin_profile' %}">
+    <i class="fas fa-user-cog"></i> Admin Profile
+  </a>
+{% endblock profile_menu_item %}

@@ -1,0 +1,66 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}Manage Sessions{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Manage Sessions</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">Academic Sessions</h2>
+    <p class="cc-page-subtitle">Manage academic year start and end dates.</p>
+  </div>
+  <a class="cc-btn cc-btn-primary" href="{% url 'add_session' %}">
+    <i class="fas fa-plus"></i> Add Session Year
+  </a>
+</div>
+
+<div class="cc-card">
+  <div class="cc-table-toolbar">
+    <div class="cc-card-title">Session Years <span class="cc-badge cc-badge-neutral ml-1">{{ session_years|length }}</span></div>
+    <div class="cc-search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" class="cc-search-input" placeholder="Search sessions..." data-cc-table-search="sessionTable">
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="cc-table" id="sessionTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for session_year in session_years %}
+        <tr>
+          <td class="text-muted font-weight-semibold">#{{ session_year.id }}</td>
+          <td class="font-weight-semibold text-dark">{{ session_year.session_start_year|date:"M d, Y" }}</td>
+          <td>{{ session_year.session_end_year|date:"M d, Y" }}</td>
+          <td class="text-right">
+            <div class="d-inline-flex" style="gap: 6px;">
+              <a href="{% url 'edit_session' session_year.id %}" class="cc-btn cc-btn-secondary cc-btn-sm"><i class="fas fa-pen"></i> Edit</a>
+              <a href="{% url 'delete_session' session_year.id %}" class="cc-btn cc-btn-outline-danger cc-btn-sm" onclick="return confirm('Delete this session year?');"><i class="fas fa-trash-alt"></i> Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4">
+            <div class="cc-empty-state">
+              <i class="fas fa-calendar-alt"></i>
+              <h4>No academic sessions</h4>
+              <p>Add an academic session year to enroll students.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr data-cc-empty-row style="display: none;">
+          <td colspan="4" class="text-center text-muted py-4">No matching sessions found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock main_content %}

@@ -1,0 +1,83 @@
+{% extends 'student_template/base_template.html' %}
+
+{% block page_title %}Apply for Leave{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Apply Leave</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="row">
+  <div class="col-lg-5 mb-3">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <div>
+          <h3 class="cc-card-title"><i class="fas fa-envelope-open-text text-primary"></i> New Leave Request</h3>
+          <p class="cc-card-subtitle">Submit a leave application to the HOD.</p>
+        </div>
+      </div>
+      <form method="POST" action="{% url 'student_apply_leave_save' %}">
+        {% csrf_token %}
+        <div class="cc-card-body">
+          <div class="cc-form-group">
+            <label class="cc-label">Leave Date <span class="cc-required">*</span></label>
+            <input type="date" name="leave_date" class="cc-control" required />
+          </div>
+          <div class="cc-form-group mb-0">
+            <label class="cc-label">Reason <span class="cc-required">*</span></label>
+            <textarea name="leave_message" class="cc-control" rows="4" placeholder="Explain the reason for your leave..." required></textarea>
+          </div>
+        </div>
+        <div class="cc-card-header border-top border-bottom-0 justify-content-end" style="background: #fcfcfd;">
+          <button type="submit" class="cc-btn cc-btn-primary"><i class="fas fa-paper-plane"></i> Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <h3 class="cc-card-title">Leave History <span class="cc-badge cc-badge-neutral ml-1">{{ leave_data|length }}</span></h3>
+      </div>
+      <div class="table-responsive">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Leave Date</th>
+              <th>Reason</th>
+              <th class="text-right">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in leave_data %}
+            <tr>
+              <td class="text-muted font-weight-semibold">#{{ row.id }}</td>
+              <td style="white-space: nowrap;">{{ row.leave_date }}</td>
+              <td>{{ row.leave_message }}</td>
+              <td class="text-right">
+                {% if row.leave_status == 1 %}
+                  <span class="cc-badge cc-badge-success">Approved</span>
+                {% elif row.leave_status == 2 %}
+                  <span class="cc-badge cc-badge-danger">Rejected</span>
+                {% else %}
+                  <span class="cc-badge cc-badge-warning">Pending</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4">
+                <div class="cc-empty-state">
+                  <i class="fas fa-calendar-times"></i>
+                  <h4>No leave requests yet</h4>
+                  <p>Your submitted leave applications will appear here.</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock main_content %}

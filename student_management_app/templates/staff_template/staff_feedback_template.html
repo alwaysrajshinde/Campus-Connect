@@ -1,0 +1,76 @@
+{% extends 'staff_template/base_template.html' %}
+
+{% block page_title %}Feedback &amp; Queries{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Feedback</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="row">
+  <div class="col-lg-5 mb-3">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <div>
+          <h3 class="cc-card-title"><i class="fas fa-comments text-primary"></i> Send Feedback / Query</h3>
+          <p class="cc-card-subtitle">Reach out to the HOD regarding labs, schedules, or resources.</p>
+        </div>
+      </div>
+      <form method="POST" action="{% url 'staff_feedback_save' %}">
+        {% csrf_token %}
+        <div class="cc-card-body">
+          <div class="cc-form-group mb-0">
+            <label class="cc-label">Message <span class="cc-required">*</span></label>
+            <textarea name="feedback_message" class="cc-control" rows="5" placeholder="Write your message to the HOD..." required></textarea>
+          </div>
+        </div>
+        <div class="cc-card-header border-top border-bottom-0 justify-content-end" style="background: #fcfcfd;">
+          <button type="submit" class="cc-btn cc-btn-primary"><i class="fas fa-paper-plane"></i> Send Message</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <h3 class="cc-card-title">Query History <span class="cc-badge cc-badge-neutral ml-1">{{ feedback_data|length }}</span></h3>
+      </div>
+      <div class="table-responsive">
+        <table class="cc-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Message</th>
+              <th>HOD Reply</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in feedback_data %}
+            <tr>
+              <td class="text-muted font-weight-semibold">#{{ row.id }}</td>
+              <td>{{ row.feedback }}</td>
+              <td>
+                {% if row.feedback_reply %}
+                  <span class="cc-badge cc-badge-success mb-1">Replied</span>
+                  <div class="text-dark" style="font-size: 13px;">{{ row.feedback_reply }}</div>
+                {% else %}
+                  <span class="cc-badge cc-badge-warning">Awaiting reply</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3">
+                <div class="cc-empty-state">
+                  <i class="fas fa-comments"></i>
+                  <h4>No queries sent yet</h4>
+                  <p>Messages you send to the HOD will appear here.</p>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock main_content %}

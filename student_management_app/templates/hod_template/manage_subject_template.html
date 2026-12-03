@@ -1,0 +1,70 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}Manage Subjects{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Manage Subjects</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">Subjects</h2>
+    <p class="cc-page-subtitle">Subjects mapped to courses and assigned faculty.</p>
+  </div>
+  <a class="cc-btn cc-btn-primary" href="{% url 'add_subject' %}">
+    <i class="fas fa-plus"></i> Add Subject
+  </a>
+</div>
+
+<div class="cc-card">
+  <div class="cc-table-toolbar">
+    <div class="cc-card-title">Subject List <span class="cc-badge cc-badge-neutral ml-1">{{ subjects|length }}</span></div>
+    <div class="cc-search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" class="cc-search-input" placeholder="Search subject, course, or staff..." data-cc-table-search="subjectTable">
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="cc-table" id="subjectTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Subject Name</th>
+          <th>Course</th>
+          <th>Assigned Staff</th>
+          <th>Updated</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for subject in subjects %}
+        <tr>
+          <td class="text-muted font-weight-semibold">#{{ subject.id }}</td>
+          <td class="font-weight-semibold text-dark">{{ subject.subject_name }}</td>
+          <td><span class="cc-badge cc-badge-primary">{{ subject.course_id.course_name }}</span></td>
+          <td>{{ subject.staff_id.first_name }} {{ subject.staff_id.last_name }}</td>
+          <td class="text-muted">{{ subject.updated_at|date:"M d, Y" }}</td>
+          <td class="text-right">
+            <div class="d-inline-flex" style="gap: 6px;">
+              <a href="{% url 'edit_subject' subject.id %}" class="cc-btn cc-btn-secondary cc-btn-sm"><i class="fas fa-pen"></i> Edit</a>
+              <a href="{% url 'delete_subject' subject.id %}" class="cc-btn cc-btn-outline-danger cc-btn-sm" onclick="return confirm('Delete this subject?');"><i class="fas fa-trash-alt"></i> Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="cc-empty-state">
+              <i class="fas fa-book-open"></i>
+              <h4>No subjects configured</h4>
+              <p>Add subjects and assign them to courses and teaching staff.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr data-cc-empty-row style="display: none;">
+          <td colspan="6" class="text-center text-muted py-4">No matching subjects found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock main_content %}

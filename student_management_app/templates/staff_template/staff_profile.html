@@ -1,0 +1,63 @@
+{% extends 'staff_template/base_template.html' %}
+
+{% block page_title %}Staff Profile{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Profile</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <div>
+          <h3 class="cc-card-title"><i class="fas fa-user-edit text-primary"></i> Update Profile</h3>
+          <p class="cc-card-subtitle">Manage your personal information and password.</p>
+        </div>
+      </div>
+      <form role="form" method="POST" action="{% url 'staff_profile_update' %}">
+        {% csrf_token %}
+        <div class="cc-card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="cc-form-group">
+                <label class="cc-label">Username</label>
+                <input type="text" class="cc-control bg-light" name="username" value="{{ user.username }}" disabled>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="cc-form-group">
+                <label class="cc-label">Email</label>
+                <input type="text" class="cc-control bg-light" name="email" value="{{ user.email }}" disabled>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="cc-form-group">
+                <label class="cc-label">First Name</label>
+                <input type="text" class="cc-control" name="first_name" value="{{ user.first_name }}">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="cc-form-group">
+                <label class="cc-label">Last Name</label>
+                <input type="text" class="cc-control" name="last_name" value="{{ user.last_name }}">
+              </div>
+            </div>
+          </div>
+          <div class="cc-form-group">
+            <label class="cc-label">Address</label>
+            <textarea name="address" class="cc-control" rows="3">{{ staff.address }}</textarea>
+          </div>
+          <div class="cc-form-group mb-0">
+            <label class="cc-label">New Password</label>
+            <input type="password" class="cc-control" name="password" placeholder="Leave blank to keep current password">
+          </div>
+        </div>
+        <div class="cc-card-header border-top border-bottom-0 justify-content-end" style="background: #fcfcfd;">
+          <button type="submit" class="cc-btn cc-btn-primary"><i class="fas fa-save"></i> Update Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock main_content %}

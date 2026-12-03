@@ -1,0 +1,22 @@
+<form role="form" method="POST" action="{{ action_path }}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="cc-card-body">
+    {% for field in form %}
+      <div class="cc-form-group">
+        {% if field.errors %}
+          <div class="text-danger mb-1" style="font-size: 12.5px;">{{ field.errors }}</div>
+        {% endif %}
+        <label class="cc-label" for="{{ field.id_for_label }}">
+          {{ field.label }}{% if field.field.required %}<span class="cc-required">*</span>{% endif %}
+        </label>
+        {{ field }}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="cc-card-header border-top border-bottom-0 justify-content-end" style="background: #fcfcfd;">
+    {% if cancel_url %}
+      <a href="{% url cancel_url %}" class="cc-btn cc-btn-secondary">Cancel</a>
+    {% endif %}
+    <button type="submit" class="cc-btn cc-btn-primary"><i class="fas fa-check"></i> {{ button_text }}</button>
+  </div>
+</form>

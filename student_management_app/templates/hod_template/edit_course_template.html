@@ -1,0 +1,37 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}Edit Course{% endblock page_title %}
+{% block breadcrumb_items %}
+  <li class="breadcrumb-item"><a href="{% url 'manage_course' %}">Manage Courses</a></li>
+  <li class="breadcrumb-item active">Edit #{{ course.id }}</li>
+{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <div>
+          <h3 class="cc-card-title"><i class="fas fa-pen text-primary"></i> Edit Course #{{ course.id }}</h3>
+          <p class="cc-card-subtitle">Update course title.</p>
+        </div>
+        <a href="{% url 'manage_course' %}" class="cc-btn cc-btn-secondary cc-btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+      </div>
+      <form role="form" method="POST" action="{% url 'edit_course_save' %}">
+        {% csrf_token %}
+        <input type="hidden" name="course_id" value="{{ course.id }}" />
+        <div class="cc-card-body">
+          <div class="cc-form-group mb-0">
+            <label class="cc-label">Course Name <span class="cc-required">*</span></label>
+            <input type="text" class="cc-control" name="course" value="{{ course.course_name }}" required>
+          </div>
+        </div>
+        <div class="cc-card-header border-top border-bottom-0 justify-content-end" style="background: #fcfcfd;">
+          <a href="{% url 'manage_course' %}" class="cc-btn cc-btn-secondary">Cancel</a>
+          <button type="submit" class="cc-btn cc-btn-primary"><i class="fas fa-save"></i> Update Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock main_content %}

@@ -1,0 +1,148 @@
+{% extends 'staff_template/base_template.html' %}
+
+{% block page_title %}Take Attendance{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Take Attendance</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">Take Attendance</h2>
+    <p class="cc-page-subtitle">Select a subject and academic session to mark student attendance.</p>
+  </div>
+</div>
+
+<div class="cc-card">
+  <div class="cc-card-header">
+    <h3 class="cc-card-title"><i class="fas fa-calendar-plus text-primary"></i> Class Selection</h3>
+  </div>
+  <div class="cc-card-body">
+    <div class="row">
+      <div class="col-md-5">
+        <div class="cc-form-group">
+          <label class="cc-label" for="subject">Subject <span class="cc-required">*</span></label>
+          <select class="cc-control" name="subject" id="subject">
+            {% for subject in subjects %}
+              <option value="{{ subject.id }}">{{ subject.subject_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="cc-form-group">
+          <label class="cc-label" for="session_year">Session Year <span class="cc-required">*</span></label>
+          <select class="cc-control" name="session_year" id="session_year">
+            {% for session_year in session_years %}
+              <option value="{{ session_year.id }}">{{ session_year.session_start_year|date:"M Y" }} – {{ session_year.session_end_year|date:"M Y" }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <div class="cc-form-group w-100">
+          <button type="button" class="cc-btn cc-btn-primary w-100" id="fetch_student">
+            <i class="fas fa-users"></i> Fetch Students
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="attendance_feedback" class="cc-alert d-none"></div>
+<div id="student_data"></div>
+{% endblock main_content %}
+
+{% block custom_js %}
+<script>
+  $(document).ready(function () {
+    function showAttAlert(msg, type) {
+      var box = $("#attendance_feedback");
+      box.removeClass("d-none cc-alert-success cc-alert-danger").addClass(type === "success" ? "cc-alert-success" : "cc-alert-danger");
+      box.html("<span>" + msg + "</span>");
+    }
+
+    $("#fetch_student").click(function () {
+      var subject = $("#subject").val();
+      var session_year = $("#session_year").val();
+      $("#attendance_feedback").addClass("d-none");
+
+      $.ajax({
+        url: '{% url "get_students" %}',
+        type: 'POST',
+        data: { subject: subject, session_year: session_year }
+      }).done(function (response) {
+        var json_data = JSON.parse(response);
+        if (!json_data.length) {
+          $("#student_data").html("<div class='cc-card'><div class='cc-empty-state'><i class='fas fa-user-slash'></i><h4>No students found</h4><p>No students are enrolled in this course and session.</p></div></div>");
+          return;
+        }
+
+        var today = new Date().toISOString().split("T")[0];
+        var rows = "";
+        for (var key in json_data) {
+          rows += "<tr>" +
+            "<td class='font-weight-semibold text-dark'>" + json_data[key]["name"] + "</td>" +
+            "<td class='text-right'>" +
+            "<label class='d-inline-flex align-items-center mb-0' style='gap: 8px; cursor: pointer;'>" +
+            "<input type='checkbox' checked='checked' name='student_data[]' value='" + json_data[key]["id"] + "' style='width: 17px; height: 17px;' />" +
+            "<span class='font-weight-semibold text-success'>Present</span>" +
+            "</label></td></tr>";
+        }
+
+        var html = "<div class='cc-card'>" +
+          "<div class='cc-card-header'>" +
+          "<h3 class='cc-card-title'>Mark Attendance (" + json_data.length + " Students)</h3>" +
+          "<div class='d-flex align-items-center' style='gap: 10px;'>" +
+          "<label class='mb-0 font-weight-semibold text-muted' style='font-size: 13px;'>Date:</label>" +
+          "<input type='date' name='attendance_date' id='attendance_date' class='cc-control' style='width: auto;' value='" + today + "' />" +
+          "</div></div>" +
+          "<div class='table-responsive'><table class='cc-table'><thead><tr><th>Student Name</th><th class='text-right'>Attendance</th></tr></thead><tbody>" +
+          rows + "</tbody></table></div>" +
+          "<div class='cc-card-header border-top border-bottom-0 justify-content-end' style='background: #fcfcfd;'>" +
+          "<button id='save_attendance' class='cc-btn cc-btn-success' type='button'><i class='fas fa-save'></i> Save Attendance</button>" +
+          "</div></div>";
+
+        $("#student_data").html(html);
+      }).fail(function () {
+        showAttAlert("Error in fetching students.", "error");
+      });
+    });
+
+    $(document).on("click", "#save_attendance", function () {
+      var btn = $(this);
+      var attendance_date = $("#attendance_date").val();
+      if (!attendance_date) {
+        showAttAlert("Please select an attendance date.", "error");
+        return;
+      }
+      btn.attr("disabled", "disabled").text("Saving...");
+
+      var student_data = $("input[name='student_data[]']").map(function () {
+        return { "id": $(this).val(), "status": $(this).is(":checked") ? 1 : 0 };
+      }).get();
+
+      $.ajax({
+        url: '{% url "save_attendance_data" %}',
+        type: 'POST',
+        data: {
+          student_ids: JSON.stringify(student_data),
+          attendance_date: attendance_date,
+          subject_id: $("#subject").val(),
+          session_year_id: $("#session_year").val()
+        }
+      }).done(function (response) {
+        if (response == "OK") {
+          showAttAlert("Attendance saved successfully!", "success");
+          btn.removeAttr("disabled").html('<i class="fas fa-check"></i> Saved');
+        } else {
+          showAttAlert("Failed to save attendance.", "error");
+          btn.removeAttr("disabled").html('<i class="fas fa-save"></i> Save Attendance');
+        }
+      }).fail(function () {
+        showAttAlert("Error in saving attendance.", "error");
+        btn.removeAttr("disabled").html('<i class="fas fa-save"></i> Save Attendance');
+      });
+    });
+  });
+</script>
+{% endblock custom_js %}

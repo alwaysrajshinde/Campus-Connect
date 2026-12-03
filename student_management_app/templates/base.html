@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Campus Connect{% endblock title %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'plugins/fontawesome-free/css/all.min.css' %}">
+  <link rel="stylesheet" href="{% static 'plugins/bootstrap/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/campusconnect.css' %}">
+  {% block custom_css %}{% endblock custom_css %}
+</head>
+<body class="d-flex flex-column min-vh-100" style="background: var(--cc-bg);">
+
+  <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top" style="border-color: var(--cc-border) !important; min-height: 64px;">
+    <div class="container">
+      <a class="cc-brand-link text-dark" href="{% url 'home' %}">
+        <span class="cc-brand-mark"><i class="fas fa-graduation-cap"></i></span>
+        <span>Campus Connect</span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-toggle="collapse" data-target="#ccPublicNav" aria-controls="ccPublicNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="fas fa-bars text-dark"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="ccPublicNav">
+        <ul class="navbar-nav ml-auto align-items-lg-center" style="gap: 8px;">
+          <li class="nav-item">
+            <a class="nav-link font-weight-semibold text-secondary" href="{% url 'home' %}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link font-weight-semibold text-secondary" href="{% url 'contact' %}">Contact</a>
+          </li>
+          <li class="nav-item ml-lg-2">
+            <a href="{% url 'login' %}" class="cc-btn cc-btn-secondary cc-btn-sm">Sign in</a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'registration' %}" class="cc-btn cc-btn-primary cc-btn-sm">Get Started</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-fill d-flex flex-column">
+    {% block content %}{% endblock content %}
+  </main>
+
+  <footer class="bg-white border-top py-4 mt-auto" style="border-color: var(--cc-border) !important;">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center" style="gap: 10px; font-size: 13px; color: var(--cc-text-muted);">
+      <div>&copy; {% now "Y" %} <strong>Campus Connect</strong>. Academic &amp; Student Management Platform.</div>
+      <div class="d-flex" style="gap: 16px;">
+        <a href="{% url 'login' %}" class="text-muted">Portal Login</a>
+        <a href="{% url 'registration' %}" class="text-muted">Register</a>
+        <a href="{% url 'contact' %}" class="text-muted">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'plugins/jquery/jquery.min.js' %}"></script>
+  <script src="{% static 'plugins/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  {% block custom_js %}{% endblock custom_js %}
+</body>
+</html>

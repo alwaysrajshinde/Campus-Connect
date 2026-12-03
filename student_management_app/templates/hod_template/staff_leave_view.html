@@ -1,0 +1,76 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}Staff Leave Requests{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Staff Leave</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">Staff Leave Applications</h2>
+    <p class="cc-page-subtitle">Review and approve or reject faculty leave requests.</p>
+  </div>
+</div>
+
+<div class="cc-card">
+  <div class="cc-table-toolbar">
+    <div class="cc-card-title">Leave Queue <span class="cc-badge cc-badge-neutral ml-1">{{ leaves|length }}</span></div>
+    <div class="cc-search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" class="cc-search-input" placeholder="Search by staff or reason..." data-cc-table-search="staffLeaveTable">
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="cc-table" id="staffLeaveTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Staff Member</th>
+          <th>Leave Date</th>
+          <th>Reason</th>
+          <th>Applied On</th>
+          <th class="text-right">Status / Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for leave in leaves %}
+        <tr>
+          <td class="text-muted font-weight-semibold">#{{ leave.id }}</td>
+          <td>
+            <div class="font-weight-semibold text-dark">{{ leave.staff_id.admin.first_name }} {{ leave.staff_id.admin.last_name }}</div>
+            <div class="text-muted" style="font-size: 12px;">ID #{{ leave.staff_id.admin.id }}</div>
+          </td>
+          <td style="white-space: nowrap;">{{ leave.leave_date }}</td>
+          <td style="max-width: 320px;">{{ leave.leave_message }}</td>
+          <td class="text-muted" style="white-space: nowrap;">{{ leave.created_at|date:"M d, Y" }}</td>
+          <td class="text-right" style="white-space: nowrap;">
+            {% if leave.leave_status == 0 %}
+              <div class="d-inline-flex" style="gap: 6px;">
+                <a href="{% url 'staff_leave_approve' leave_id=leave.id %}" class="cc-btn cc-btn-success cc-btn-sm"><i class="fas fa-check"></i> Approve</a>
+                <a href="{% url 'staff_leave_reject' leave_id=leave.id %}" class="cc-btn cc-btn-outline-danger cc-btn-sm"><i class="fas fa-times"></i> Reject</a>
+              </div>
+            {% elif leave.leave_status == 1 %}
+              <span class="cc-badge cc-badge-success"><i class="fas fa-check-circle"></i> Approved</span>
+            {% else %}
+              <span class="cc-badge cc-badge-danger"><i class="fas fa-times-circle"></i> Rejected</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="cc-empty-state">
+              <i class="fas fa-user-clock"></i>
+              <h4>No staff leave applications</h4>
+              <p>Submitted faculty leave requests will appear here.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr data-cc-empty-row style="display: none;">
+          <td colspan="6" class="text-center text-muted py-4">No matching leave requests found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock main_content %}

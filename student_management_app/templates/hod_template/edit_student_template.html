@@ -1,0 +1,25 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}Edit Student{% endblock page_title %}
+{% block breadcrumb_items %}
+  <li class="breadcrumb-item"><a href="{% url 'manage_student' %}">Manage Students</a></li>
+  <li class="breadcrumb-item active">@{{ username }}</li>
+{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <div>
+          <h3 class="cc-card-title"><i class="fas fa-user-edit text-primary"></i> Edit Student #{{ id }}</h3>
+          <p class="cc-card-subtitle">Update student profile for @{{ username }}</p>
+        </div>
+        <a href="{% url 'manage_student' %}" class="cc-btn cc-btn-secondary cc-btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+      </div>
+      {% url 'edit_student_save' as action_path %}
+      {% include 'hod_template/form_template.html' with messages=messages form=form action_path=action_path button_text="Save Changes" cancel_url="manage_student" %}
+    </div>
+  </div>
+</div>
+{% endblock main_content %}

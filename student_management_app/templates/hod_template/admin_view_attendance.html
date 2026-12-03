@@ -1,0 +1,143 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}View Attendance{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">View Attendance</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">Attendance Explorer</h2>
+    <p class="cc-page-subtitle">Filter attendance records by subject, academic session, and date.</p>
+  </div>
+</div>
+
+<div class="cc-card">
+  <div class="cc-card-header">
+    <h3 class="cc-card-title"><i class="fas fa-filter text-primary"></i> Select Subject &amp; Session</h3>
+  </div>
+  <div class="cc-card-body">
+    <div class="row">
+      <div class="col-md-5">
+        <div class="cc-form-group">
+          <label class="cc-label" for="subject">Subject <span class="cc-required">*</span></label>
+          <select class="cc-control" name="subject" id="subject">
+            {% for subject in subjects %}
+              <option value="{{ subject.id }}">{{ subject.subject_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="cc-form-group">
+          <label class="cc-label" for="session_year_id">Session Year <span class="cc-required">*</span></label>
+          <select class="cc-control" name="session_year_id" id="session_year_id">
+            {% for session_year in session_years %}
+              <option value="{{ session_year.id }}">{{ session_year.session_start_year|date:"M Y" }} – {{ session_year.session_end_year|date:"M Y" }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <div class="cc-form-group w-100">
+          <button type="button" class="cc-btn cc-btn-primary w-100" id="fetch_attendance">
+            <i class="fas fa-search"></i> Fetch Dates
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cc-alert cc-alert-danger mt-2" id="error_attendance" style="display: none;"></div>
+
+    <div id="attendance_block" class="row mt-2 pt-3 border-top" style="display: none;">
+      <div class="col-md-6">
+        <div class="cc-form-group mb-0">
+          <label class="cc-label" for="attendance_date">Attendance Date</label>
+          <select class="cc-control" name="attendance_date" id="attendance_date"></select>
+        </div>
+      </div>
+      <div class="col-md-3 d-flex align-items-end" id="fetch_student_block" style="display: none;">
+        <button type="button" class="cc-btn cc-btn-success w-100" id="fetch_student">
+          <i class="fas fa-users"></i> Load Students
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="student_data"></div>
+{% endblock main_content %}
+
+{% block custom_js %}
+<script>
+  $(document).ready(function () {
+    $("#fetch_attendance").click(function () {
+      var subject = $("#subject").val();
+      var session_year_id = $("#session_year_id").val();
+
+      $.ajax({
+        url: '{% url "admin_get_attendance_dates" %}',
+        type: 'POST',
+        data: { subject: subject, session_year_id: session_year_id }
+      }).done(function (response) {
+        var json_data = JSON.parse(response);
+        if (json_data.length > 0) {
+          var html_data = "";
+          for (var key in json_data) {
+            html_data += "<option value='" + json_data[key]["id"] + "'>" + json_data[key]["attendance_date"] + "</option>";
+          }
+          $("#error_attendance").hide().html("");
+          $("#attendance_block").show();
+          $("#fetch_student_block").show();
+          $("#attendance_date").html(html_data);
+          $("#student_data").html("");
+        } else {
+          $("#error_attendance").html("<span>No attendance records found for the selected subject and session.</span>").show();
+          $("#attendance_block").hide();
+          $("#fetch_student_block").hide();
+          $("#attendance_date").html("");
+          $("#student_data").html("");
+        }
+      }).fail(function () {
+        $("#error_attendance").html("<span>Error fetching attendance dates.</span>").show();
+      });
+    });
+
+    $("#fetch_student").click(function () {
+      var attendance_date = $("#attendance_date").val();
+      $.ajax({
+        url: '{% url "admin_get_attendance_student" %}',
+        type: 'POST',
+        data: { attendance_date: attendance_date }
+      }).done(function (response) {
+        var json_data = JSON.parse(response);
+        var presentCount = 0;
+        var absentCount = 0;
+        var rows = "";
+
+        for (var key in json_data) {
+          var isPresent = json_data[key]["status"];
+          if (isPresent) presentCount++; else absentCount++;
+          var badge = isPresent
+            ? "<span class='cc-badge cc-badge-success'><i class='fas fa-check'></i> Present</span>"
+            : "<span class='cc-badge cc-badge-danger'><i class='fas fa-times'></i> Absent</span>";
+          rows += "<tr><td class='font-weight-semibold text-dark'>" + json_data[key]["name"] + "</td><td class='text-right'>" + badge + "</td></tr>";
+        }
+
+        var html = "<div class='cc-card'>" +
+          "<div class='cc-card-header'>" +
+          "<h3 class='cc-card-title'>Student Attendance Sheet</h3>" +
+          "<div class='d-flex' style='gap: 8px;'>" +
+          "<span class='cc-badge cc-badge-success'>Present: " + presentCount + "</span>" +
+          "<span class='cc-badge cc-badge-danger'>Absent: " + absentCount + "</span>" +
+          "</div></div>" +
+          "<div class='table-responsive'><table class='cc-table'><thead><tr><th>Student Name</th><th class='text-right'>Status</th></tr></thead><tbody>" +
+          rows + "</tbody></table></div></div>";
+
+        $("#student_data").html(html);
+      }).fail(function () {
+        alert("Error fetching student attendance.");
+      });
+    });
+  });
+</script>
+{% endblock custom_js %}

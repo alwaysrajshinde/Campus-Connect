@@ -1,0 +1,53 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}Edit Subject{% endblock page_title %}
+{% block breadcrumb_items %}
+  <li class="breadcrumb-item"><a href="{% url 'manage_subject' %}">Manage Subjects</a></li>
+  <li class="breadcrumb-item active">Edit #{{ subject.id }}</li>
+{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <div>
+          <h3 class="cc-card-title"><i class="fas fa-pen text-primary"></i> Edit Subject #{{ subject.id }}</h3>
+          <p class="cc-card-subtitle">Update subject assignment details.</p>
+        </div>
+        <a href="{% url 'manage_subject' %}" class="cc-btn cc-btn-secondary cc-btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+      </div>
+      <form role="form" method="POST" action="{% url 'edit_subject_save' %}">
+        {% csrf_token %}
+        <input type="hidden" name="subject_id" value="{{ subject.id }}" />
+        <div class="cc-card-body">
+          <div class="cc-form-group">
+            <label class="cc-label">Subject Name <span class="cc-required">*</span></label>
+            <input type="text" class="cc-control" name="subject" value="{{ subject.subject_name }}" required>
+          </div>
+          <div class="cc-form-group">
+            <label class="cc-label">Course <span class="cc-required">*</span></label>
+            <select class="cc-control" name="course" required>
+              {% for course in courses %}
+                <option value="{{ course.id }}" {% if course.id == subject.course_id.id %}selected{% endif %}>{{ course.course_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="cc-form-group mb-0">
+            <label class="cc-label">Assigned Staff <span class="cc-required">*</span></label>
+            <select class="cc-control" name="staff" required>
+              {% for staff in staffs %}
+                <option value="{{ staff.id }}" {% if staff.id == subject.staff_id.id %}selected{% endif %}>{{ staff.first_name }} {{ staff.last_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="cc-card-header border-top border-bottom-0 justify-content-end" style="background: #fcfcfd;">
+          <a href="{% url 'manage_subject' %}" class="cc-btn cc-btn-secondary">Cancel</a>
+          <button type="submit" class="cc-btn cc-btn-primary"><i class="fas fa-save"></i> Update Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock main_content %}

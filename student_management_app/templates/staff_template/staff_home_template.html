@@ -1,0 +1,309 @@
+{% extends 'staff_template/base_template.html' %}
+{% load static %}
+
+{% block page_title %}Staff Dashboard{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Dashboard</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">Welcome back, {{ user.first_name }}</h2>
+    <p class="cc-page-subtitle">Your assigned subjects, attendance activity, and recent student results.</p>
+  </div>
+  <div class="d-flex flex-wrap" style="gap: 8px;">
+    <a href="{% url 'staff_take_attendance' %}" class="cc-btn cc-btn-primary cc-btn-sm"><i class="fas fa-calendar-plus"></i> Take Attendance</a>
+    <a href="{% url 'staff_add_result' %}" class="cc-btn cc-btn-secondary cc-btn-sm"><i class="fas fa-award"></i> Add Results</a>
+  </div>
+</div>
+
+<!-- KPI Stat Grid -->
+<div class="cc-stat-grid">
+  <div class="cc-stat-card">
+    <div class="cc-stat-top">
+      <div>
+        <div class="cc-stat-label">Assigned Subjects</div>
+        <div class="cc-stat-value">{{ subject_count }}</div>
+      </div>
+      <span class="cc-stat-icon cc-icon-primary"><i class="fas fa-book-open"></i></span>
+    </div>
+    <div class="cc-stat-footer">
+      <span>Courses you teach</span>
+      <a href="{% url 'staff_take_attendance' %}" class="cc-stat-link">Take attendance <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+
+  <div class="cc-stat-card">
+    <div class="cc-stat-top">
+      <div>
+        <div class="cc-stat-label">Students Under You</div>
+        <div class="cc-stat-value">{{ students_count }}</div>
+      </div>
+      <span class="cc-stat-icon cc-icon-info"><i class="fas fa-user-graduate"></i></span>
+    </div>
+    <div class="cc-stat-footer">
+      <span>Enrolled in your courses</span>
+      <a href="{% url 'staff_add_result' %}" class="cc-stat-link">Enter marks <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+
+  <div class="cc-stat-card">
+    <div class="cc-stat-top">
+      <div>
+        <div class="cc-stat-label">Attendance Sessions</div>
+        <div class="cc-stat-value">{{ attendance_count }}</div>
+      </div>
+      <span class="cc-stat-icon cc-icon-success"><i class="fas fa-calendar-check"></i></span>
+    </div>
+    <div class="cc-stat-footer">
+      <span>{{ today_attendance_count }} recorded today</span>
+      <a href="{% url 'staff_update_attendance' %}" class="cc-stat-link">Update <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+
+  <div class="cc-stat-card">
+    <div class="cc-stat-top">
+      <div>
+        <div class="cc-stat-label">Leave Requests</div>
+        <div class="cc-stat-value">{{ leave_count }} <span class="text-muted font-weight-normal" style="font-size: 14px;">approved</span></div>
+      </div>
+      <span class="cc-stat-icon cc-icon-warning"><i class="fas fa-envelope-open-text"></i></span>
+    </div>
+    <div class="cc-stat-footer">
+      <span>{{ pending_leave_count }} pending approval</span>
+      <a href="{% url 'staff_apply_leave' %}" class="cc-stat-link">Apply <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row">
+  <div class="col-lg-5">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <div>
+          <h3 class="cc-card-title">Attendance vs. Leave Overview</h3>
+          <p class="cc-card-subtitle">Sessions conducted vs. approved leaves</p>
+        </div>
+      </div>
+      <div class="cc-card-body">
+        <div class="cc-chart-wrap">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <div>
+          <h3 class="cc-card-title">Sessions by Subject</h3>
+          <p class="cc-card-subtitle">Total attendance classes recorded per subject</p>
+        </div>
+      </div>
+      <div class="cc-card-body">
+        <div class="cc-chart-wrap">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Student Attendance Chart -->
+<div class="cc-card">
+  <div class="cc-card-header">
+    <div>
+      <h3 class="cc-card-title">Student Attendance Breakdown</h3>
+      <p class="cc-card-subtitle">Present vs. absent counts across students in your courses</p>
+    </div>
+  </div>
+  <div class="cc-card-body">
+    <div class="cc-chart-wrap">
+      <canvas id="barChart2"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Operational Row: Assigned Subjects, Recent Results, Leave & Feedback -->
+<div class="row">
+  <div class="col-lg-4">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <h3 class="cc-card-title"><i class="fas fa-book-open text-primary"></i> Assigned Subjects</h3>
+      </div>
+      <div class="cc-card-body p-0">
+        {% if assigned_subjects %}
+          <div class="list-group list-group-flush">
+            {% for subj in assigned_subjects %}
+              <div class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+                <div>
+                  <div class="font-weight-semibold text-dark" style="font-size: 13.5px;">{{ subj.subject_name }}</div>
+                  <div class="text-muted" style="font-size: 12px;">{{ subj.course_id.course_name }}</div>
+                </div>
+                <a href="{% url 'staff_take_attendance' %}" class="cc-btn cc-btn-secondary cc-btn-sm">Mark</a>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="cc-empty-state">
+            <i class="fas fa-book"></i>
+            <h4>No subjects assigned</h4>
+            <p>Contact the HOD to assign subjects to your account.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <h3 class="cc-card-title"><i class="fas fa-award text-success"></i> Recent Results</h3>
+        <a href="{% url 'staff_add_result' %}" class="cc-stat-link" style="font-size: 12.5px;">Add / Edit</a>
+      </div>
+      <div class="cc-card-body p-0">
+        {% if recent_results %}
+          <div class="list-group list-group-flush">
+            {% for res in recent_results %}
+              <div class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+                <div>
+                  <div class="font-weight-semibold text-dark" style="font-size: 13.5px;">{{ res.student_id.admin.first_name }} {{ res.student_id.admin.last_name }}</div>
+                  <div class="text-muted" style="font-size: 12px;">{{ res.subject_id.subject_name }}</div>
+                </div>
+                <div class="text-right">
+                  <span class="cc-badge cc-badge-primary">Exam: {{ res.subject_exam_marks }}</span>
+                  <div class="text-muted" style="font-size: 11.5px;">Assign: {{ res.subject_assignment_marks }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="cc-empty-state">
+            <i class="fas fa-award"></i>
+            <h4>No results recorded</h4>
+            <p>Exam and assignment marks you add will appear here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="cc-card">
+      <div class="cc-card-header">
+        <h3 class="cc-card-title"><i class="fas fa-envelope-open-text text-warning"></i> Leaves &amp; Feedback</h3>
+      </div>
+      <div class="cc-card-body p-0">
+        {% if recent_leaves or recent_feedback %}
+          <div class="list-group list-group-flush">
+            {% for lv in recent_leaves %}
+              <div class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+                <div>
+                  <div class="font-weight-semibold text-dark" style="font-size: 13px;">Leave · {{ lv.leave_date }}</div>
+                  <div class="text-muted" style="font-size: 12px;">{{ lv.leave_message|truncatechars:40 }}</div>
+                </div>
+                {% if lv.leave_status == 1 %}
+                  <span class="cc-badge cc-badge-success">Approved</span>
+                {% elif lv.leave_status == 2 %}
+                  <span class="cc-badge cc-badge-danger">Rejected</span>
+                {% else %}
+                  <span class="cc-badge cc-badge-warning">Pending</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+            {% for fb in recent_feedback %}
+              <div class="list-group-item px-3 py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="font-weight-semibold text-dark" style="font-size: 13px;">Query</span>
+                  {% if fb.feedback_reply %}
+                    <span class="cc-badge cc-badge-success">Replied</span>
+                  {% else %}
+                    <span class="cc-badge cc-badge-warning">Awaiting</span>
+                  {% endif %}
+                </div>
+                <div class="text-muted" style="font-size: 12px;">{{ fb.feedback|truncatechars:50 }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="cc-empty-state">
+            <i class="fas fa-inbox"></i>
+            <h4>No recent requests</h4>
+            <p>Your leave applications and HOD queries will appear here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock main_content %}
+
+{% block custom_js %}
+<script>
+  $(function () {
+    Chart.defaults.global.defaultFontFamily = "'Plus Jakarta Sans', 'Inter', sans-serif";
+    Chart.defaults.global.defaultFontColor = "#64748b";
+
+    new Chart(document.getElementById("pieChart").getContext("2d"), {
+      type: "doughnut",
+      data: {
+        labels: ["Attendance Taken", "Approved Leaves"],
+        datasets: [{
+          data: [{{ attendance_count }}, {{ leave_count }}],
+          backgroundColor: ["#10b981", "#f59e0b"],
+          borderWidth: 2,
+          borderColor: "#ffffff"
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        responsive: true,
+        cutoutPercentage: 65,
+        legend: { position: "bottom", labels: { padding: 16, usePointStyle: true } }
+      }
+    });
+
+    new Chart(document.getElementById("barChart").getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: {{ subject_list|safe }},
+        datasets: [{
+          label: "Attendance Sessions",
+          backgroundColor: "#4f46e5",
+          data: {{ attendance_list|safe }}
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        responsive: true,
+        legend: { display: false },
+        scales: {
+          yAxes: [{ ticks: { beginAtZero: true, precision: 0 }, gridLines: { color: "#f1f5f9" } }],
+          xAxes: [{ gridLines: { display: false } }]
+        }
+      }
+    });
+
+    new Chart(document.getElementById("barChart2").getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: {{ student_list|safe }},
+        datasets: [
+          { label: "Present", backgroundColor: "#10b981", data: {{ attendance_present_list|safe }} },
+          { label: "Absent", backgroundColor: "#ef4444", data: {{ attendance_absent_list|safe }} }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        responsive: true,
+        legend: { position: "bottom", labels: { usePointStyle: true } },
+        scales: {
+          yAxes: [{ ticks: { beginAtZero: true, precision: 0 }, gridLines: { color: "#f1f5f9" } }],
+          xAxes: [{ gridLines: { display: false } }]
+        }
+      }
+    });
+  });
+</script>
+{% endblock custom_js %}

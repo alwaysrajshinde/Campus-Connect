@@ -1,0 +1,68 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}Manage Courses{% endblock page_title %}
+{% block breadcrumb_items %}<li class="breadcrumb-item active">Manage Courses</li>{% endblock breadcrumb_items %}
+
+{% block main_content %}
+<div class="cc-page-header">
+  <div>
+    <h2 class="cc-page-heading">Courses</h2>
+    <p class="cc-page-subtitle">Manage degree programs and academic courses.</p>
+  </div>
+  <a class="cc-btn cc-btn-primary" href="{% url 'add_course' %}">
+    <i class="fas fa-plus"></i> Add Course
+  </a>
+</div>
+
+<div class="cc-card">
+  <div class="cc-table-toolbar">
+    <div class="cc-card-title">Course Catalog <span class="cc-badge cc-badge-neutral ml-1">{{ courses|length }}</span></div>
+    <div class="cc-search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" class="cc-search-input" placeholder="Search courses..." data-cc-table-search="courseTable">
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="cc-table" id="courseTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Course Name</th>
+          <th>Created</th>
+          <th>Updated</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+        <tr>
+          <td class="text-muted font-weight-semibold">#{{ course.id }}</td>
+          <td class="font-weight-semibold text-dark">{{ course.course_name }}</td>
+          <td class="text-muted">{{ course.created_at|date:"M d, Y" }}</td>
+          <td class="text-muted">{{ course.updated_at|date:"M d, Y" }}</td>
+          <td class="text-right">
+            <div class="d-inline-flex" style="gap: 6px;">
+              <a href="{% url 'edit_course' course.id %}" class="cc-btn cc-btn-secondary cc-btn-sm"><i class="fas fa-pen"></i> Edit</a>
+              <a href="{% url 'delete_course' course.id %}" class="cc-btn cc-btn-outline-danger cc-btn-sm" onclick="return confirm('Delete this course?');"><i class="fas fa-trash-alt"></i> Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">
+            <div class="cc-empty-state">
+              <i class="fas fa-layer-group"></i>
+              <h4>No courses added yet</h4>
+              <p>Create your first course to start adding subjects and students.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr data-cc-empty-row style="display: none;">
+          <td colspan="5" class="text-center text-muted py-4">No matching courses found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock main_content %}
